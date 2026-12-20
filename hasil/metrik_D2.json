@@ -1,0 +1,1212 @@
+{
+  "seed": 20262027,
+  "anggaran_memori": {
+    "maks_bobot_int8_byte": 32768,
+    "maks_penyangga_kerja_byte": 8192,
+    "batas_waktu_inferensi_ms": 20.0,
+    "ambang_selisih_skor_maks": 0.05
+  },
+  "ukuran_bobot_baseline_int8_byte": 774,
+  "ukuran_bobot_utama_int8_byte": 4326,
+  "hiperparameter_final_baseline": {
+    "C": 10.0,
+    "max_iter": 1000
+  },
+  "hiperparameter_final_utama": {
+    "hidden_layer_sizes": [
+      32
+    ],
+    "alpha": 0.1,
+    "max_iter": 300
+  },
+  "nested_cv_luar": [
+    {
+      "lipatan": 1,
+      "tahap": "nested_cv_luar",
+      "latih": "B1-B1",
+      "uji": "B2",
+      "jarak_batch": 1,
+      "jarak_bulan": 8,
+      "hiperparameter_base": {
+        "C": 0.1,
+        "max_iter": 1000
+      },
+      "hiperparameter_utama": {
+        "hidden_layer_sizes": [
+          16
+        ],
+        "alpha": 0.001,
+        "max_iter": 300
+      },
+      "baseline": {
+        "macro_f1": 0.6986973071967335,
+        "balanced_accuracy": 0.7985132796940504,
+        "accuracy": 0.8472668810289389,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.46808510638297873,
+            "recall": 0.9390243902439024,
+            "f1": 0.6247464503042597,
+            "support": 164
+          },
+          "Etilena": {
+            "precision": 0.9756838905775076,
+            "recall": 0.9610778443113772,
+            "f1": 0.9683257918552036,
+            "support": 334
+          },
+          "Amonia": {
+            "precision": 0.9803921568627451,
+            "recall": 1.0,
+            "f1": 0.9900990099009901,
+            "support": 100
+          },
+          "Asetaldehida": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 109
+          },
+          "Aseton": {
+            "precision": 1.0,
+            "recall": 0.8909774436090225,
+            "f1": 0.9423459244532804,
+            "support": 532
+          },
+          "Toluena": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "support": 5
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.5106074230830876,
+        "balanced_accuracy": 0.6365467304891409,
+        "accuracy": 0.7829581993569131,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.3851851851851852,
+            "recall": 0.9512195121951219,
+            "f1": 0.5483304042179262,
+            "support": 164
+          },
+          "Etilena": {
+            "precision": 0.9902597402597403,
+            "recall": 0.9131736526946108,
+            "f1": 0.9501557632398754,
+            "support": 334
+          },
+          "Amonia": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 100
+          },
+          "Asetaldehida": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 109
+          },
+          "Aseton": {
+            "precision": 1.0,
+            "recall": 0.9548872180451128,
+            "f1": 0.9769230769230769,
+            "support": 532
+          },
+          "Toluena": {
+            "precision": 0.4166666666666667,
+            "recall": 1.0,
+            "f1": 0.5882352941176471,
+            "support": 5
+          }
+        }
+      }
+    },
+    {
+      "lipatan": 2,
+      "tahap": "nested_cv_luar",
+      "latih": "B1-B2",
+      "uji": "B3",
+      "jarak_batch": 1,
+      "jarak_bulan": 3,
+      "hiperparameter_base": {
+        "C": 0.1,
+        "max_iter": 1000
+      },
+      "hiperparameter_utama": {
+        "hidden_layer_sizes": [
+          32
+        ],
+        "alpha": 0.1,
+        "max_iter": 300
+      },
+      "baseline": {
+        "macro_f1": 0.7956983018230643,
+        "balanced_accuracy": 0.8335935842442691,
+        "accuracy": 0.8146279949558638,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton"
+        ],
+        "kelas_absen": [
+          "Toluena"
+        ],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.8773584905660378,
+            "recall": 0.2547945205479452,
+            "f1": 0.39490445859872614,
+            "support": 365
+          },
+          "Etilena": {
+            "precision": 0.9939148073022313,
+            "recall": 1.0,
+            "f1": 0.9969481180061037,
+            "support": 490
+          },
+          "Amonia": {
+            "precision": 0.9772727272727273,
+            "recall": 0.9953703703703703,
+            "f1": 0.9862385321100917,
+            "support": 216
+          },
+          "Asetaldehida": {
+            "precision": 0.458,
+            "recall": 0.9541666666666667,
+            "f1": 0.6189189189189189,
+            "support": 240
+          },
+          "Aseton": {
+            "precision": 1.0,
+            "recall": 0.9636363636363636,
+            "f1": 0.9814814814814815,
+            "support": 275
+          },
+          "Toluena": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.7907982832498952,
+        "balanced_accuracy": 0.8295444195943219,
+        "accuracy": 0.8095838587641866,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton"
+        ],
+        "kelas_absen": [
+          "Toluena"
+        ],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.8348623853211009,
+            "recall": 0.2493150684931507,
+            "f1": 0.38396624472573837,
+            "support": 365
+          },
+          "Etilena": {
+            "precision": 0.9938524590163934,
+            "recall": 0.9897959183673469,
+            "f1": 0.9918200408997955,
+            "support": 490
+          },
+          "Amonia": {
+            "precision": 0.9726027397260274,
+            "recall": 0.9861111111111112,
+            "f1": 0.9793103448275862,
+            "support": 216
+          },
+          "Asetaldehida": {
+            "precision": 0.45652173913043476,
+            "recall": 0.9625,
+            "f1": 0.6193029490616622,
+            "support": 240
+          },
+          "Aseton": {
+            "precision": 1.0,
+            "recall": 0.96,
+            "f1": 0.9795918367346939,
+            "support": 275
+          },
+          "Toluena": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        }
+      }
+    },
+    {
+      "lipatan": 3,
+      "tahap": "nested_cv_luar",
+      "latih": "B1-B3",
+      "uji": "B4",
+      "jarak_batch": 1,
+      "jarak_bulan": 2,
+      "hiperparameter_base": {
+        "C": 10.0,
+        "max_iter": 1000
+      },
+      "hiperparameter_utama": {
+        "hidden_layer_sizes": [
+          32
+        ],
+        "alpha": 0.1,
+        "max_iter": 300
+      },
+      "baseline": {
+        "macro_f1": 0.7608045828972764,
+        "balanced_accuracy": 0.8236870155038758,
+        "accuracy": 0.7391304347826086,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton"
+        ],
+        "kelas_absen": [
+          "Toluena"
+        ],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.8809523809523809,
+            "recall": 0.578125,
+            "f1": 0.6981132075471698,
+            "support": 64
+          },
+          "Etilena": {
+            "precision": 0.975,
+            "recall": 0.9069767441860465,
+            "f1": 0.9397590361445783,
+            "support": 43
+          },
+          "Amonia": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12
+          },
+          "Asetaldehida": {
+            "precision": 0.9047619047619048,
+            "recall": 0.6333333333333333,
+            "f1": 0.7450980392156863,
+            "support": 30
+          },
+          "Aseton": {
+            "precision": 0.26666666666666666,
+            "recall": 1.0,
+            "f1": 0.42105263157894735,
+            "support": 12
+          },
+          "Toluena": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.7723209102519448,
+        "balanced_accuracy": 0.8427083333333332,
+        "accuracy": 0.7577639751552795,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton"
+        ],
+        "kelas_absen": [
+          "Toluena"
+        ],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 1.0,
+            "recall": 0.546875,
+            "f1": 0.7070707070707071,
+            "support": 64
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 43
+          },
+          "Amonia": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12
+          },
+          "Asetaldehida": {
+            "precision": 0.8333333333333334,
+            "recall": 0.6666666666666666,
+            "f1": 0.7407407407407407,
+            "support": 30
+          },
+          "Aseton": {
+            "precision": 0.2608695652173913,
+            "recall": 1.0,
+            "f1": 0.41379310344827586,
+            "support": 12
+          },
+          "Toluena": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        }
+      }
+    },
+    {
+      "lipatan": 4,
+      "tahap": "nested_cv_luar",
+      "latih": "B1-B4",
+      "uji": "B5",
+      "jarak_batch": 1,
+      "jarak_bulan": 1,
+      "hiperparameter_base": {
+        "C": 10.0,
+        "max_iter": 1000
+      },
+      "hiperparameter_utama": {
+        "hidden_layer_sizes": [
+          32
+        ],
+        "alpha": 0.1,
+        "max_iter": 300
+      },
+      "baseline": {
+        "macro_f1": 0.9801114100387445,
+        "balanced_accuracy": 0.9793029675638371,
+        "accuracy": 0.9796954314720813,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton"
+        ],
+        "kelas_absen": [
+          "Toluena"
+        ],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9655172413793104,
+            "recall": 1.0,
+            "f1": 0.9824561403508771,
+            "support": 28
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "Amonia": {
+            "precision": 1.0,
+            "recall": 0.95,
+            "f1": 0.9743589743589743,
+            "support": 20
+          },
+          "Asetaldehida": {
+            "precision": 0.9574468085106383,
+            "recall": 0.9782608695652174,
+            "f1": 0.967741935483871,
+            "support": 46
+          },
+          "Aseton": {
+            "precision": 0.9838709677419355,
+            "recall": 0.9682539682539683,
+            "f1": 0.976,
+            "support": 63
+          },
+          "Toluena": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.9826028377752516,
+        "balanced_accuracy": 0.9824775707384402,
+        "accuracy": 0.9847715736040609,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton"
+        ],
+        "kelas_absen": [
+          "Toluena"
+        ],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9333333333333333,
+            "recall": 1.0,
+            "f1": 0.9655172413793104,
+            "support": 28
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "Amonia": {
+            "precision": 1.0,
+            "recall": 0.95,
+            "f1": 0.9743589743589743,
+            "support": 20
+          },
+          "Asetaldehida": {
+            "precision": 1.0,
+            "recall": 0.9782608695652174,
+            "f1": 0.989010989010989,
+            "support": 46
+          },
+          "Aseton": {
+            "precision": 0.9841269841269841,
+            "recall": 0.9841269841269841,
+            "f1": 0.9841269841269841,
+            "support": 63
+          },
+          "Toluena": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        }
+      }
+    },
+    {
+      "lipatan": 5,
+      "tahap": "nested_cv_luar",
+      "latih": "B1-B5",
+      "uji": "B6",
+      "jarak_batch": 1,
+      "jarak_bulan": 4,
+      "hiperparameter_base": {
+        "C": 10.0,
+        "max_iter": 1000
+      },
+      "hiperparameter_utama": {
+        "hidden_layer_sizes": [
+          32
+        ],
+        "alpha": 0.1,
+        "max_iter": 300
+      },
+      "baseline": {
+        "macro_f1": 0.6884105850779033,
+        "balanced_accuracy": 0.8215103840113901,
+        "accuracy": 0.798695652173913,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9770554493307839,
+            "recall": 0.9941634241245136,
+            "f1": 0.9855351976856316,
+            "support": 514
+          },
+          "Etilena": {
+            "precision": 0.9982300884955753,
+            "recall": 0.9825783972125436,
+            "f1": 0.990342405618964,
+            "support": 574
+          },
+          "Amonia": {
+            "precision": 0.9528301886792453,
+            "recall": 0.9181818181818182,
+            "f1": 0.9351851851851852,
+            "support": 110
+          },
+          "Asetaldehida": {
+            "precision": 0.08945686900958466,
+            "recall": 0.9655172413793104,
+            "f1": 0.16374269005847952,
+            "support": 29
+          },
+          "Aseton": {
+            "precision": 0.7870619946091644,
+            "recall": 0.9636963696369637,
+            "f1": 0.8664688427299704,
+            "support": 606
+          },
+          "Toluena": {
+            "precision": 0.9607843137254902,
+            "recall": 0.10492505353319058,
+            "f1": 0.1891891891891892,
+            "support": 467
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.6366445598295339,
+        "balanced_accuracy": 0.7924513713861386,
+        "accuracy": 0.7526086956521739,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.792332268370607,
+            "recall": 0.9649805447470817,
+            "f1": 0.8701754385964913,
+            "support": 514
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 0.9111498257839721,
+            "f1": 0.9535095715587967,
+            "support": 574
+          },
+          "Amonia": {
+            "precision": 1.0,
+            "recall": 0.9181818181818182,
+            "f1": 0.957345971563981,
+            "support": 110
+          },
+          "Asetaldehida": {
+            "precision": 0.08950617283950617,
+            "recall": 1.0,
+            "f1": 0.1643059490084986,
+            "support": 29
+          },
+          "Aseton": {
+            "precision": 0.8027586206896552,
+            "recall": 0.9603960396039604,
+            "f1": 0.8745304282494365,
+            "support": 606
+          },
+          "Toluena": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 467
+          }
+        }
+      }
+    },
+    {
+      "lipatan": 6,
+      "tahap": "nested_cv_luar",
+      "latih": "B1-B6",
+      "uji": "B7",
+      "jarak_batch": 1,
+      "jarak_bulan": 1,
+      "hiperparameter_base": {
+        "C": 10.0,
+        "max_iter": 1000
+      },
+      "hiperparameter_utama": {
+        "hidden_layer_sizes": [
+          32
+        ],
+        "alpha": 0.1,
+        "max_iter": 300
+      },
+      "baseline": {
+        "macro_f1": 0.8299630150306297,
+        "balanced_accuracy": 0.8564941792630628,
+        "accuracy": 0.8425131469692776,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9715568862275449,
+            "recall": 1.0,
+            "f1": 0.9855732725892179,
+            "support": 649
+          },
+          "Etilena": {
+            "precision": 0.6703853955375254,
+            "recall": 0.9984894259818731,
+            "f1": 0.8021844660194175,
+            "support": 662
+          },
+          "Amonia": {
+            "precision": 0.5893536121673004,
+            "recall": 0.8611111111111112,
+            "f1": 0.6997742663656885,
+            "support": 360
+          },
+          "Asetaldehida": {
+            "precision": 1.0,
+            "recall": 0.38306451612903225,
+            "f1": 0.5539358600583091,
+            "support": 744
+          },
+          "Aseton": {
+            "precision": 0.9858934169278997,
+            "recall": 0.9984126984126984,
+            "f1": 0.9921135646687698,
+            "support": 630
+          },
+          "Toluena": {
+            "precision": 1.0,
+            "recall": 0.897887323943662,
+            "f1": 0.9461966604823747,
+            "support": 568
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.8399085786765731,
+        "balanced_accuracy": 0.8519676001048104,
+        "accuracy": 0.8391918073623028,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9938744257274119,
+            "recall": 1.0,
+            "f1": 0.9969278033794163,
+            "support": 649
+          },
+          "Etilena": {
+            "precision": 0.5958595859585959,
+            "recall": 1.0,
+            "f1": 0.7467569091934574,
+            "support": 662
+          },
+          "Amonia": {
+            "precision": 0.8774928774928775,
+            "recall": 0.8555555555555555,
+            "f1": 0.8663853727144867,
+            "support": 360
+          },
+          "Asetaldehida": {
+            "precision": 0.9865771812080537,
+            "recall": 0.3951612903225806,
+            "f1": 0.564299424184261,
+            "support": 744
+          },
+          "Aseton": {
+            "precision": 0.8859154929577465,
+            "recall": 0.9984126984126984,
+            "f1": 0.9388059701492537,
+            "support": 630
+          },
+          "Toluena": {
+            "precision": 1.0,
+            "recall": 0.8626760563380281,
+            "f1": 0.9262759924385633,
+            "support": 568
+          }
+        }
+      }
+    }
+  ],
+  "uji_beku_per_batch": [
+    {
+      "lipatan": 7,
+      "tahap": "uji_beku",
+      "latih": "B1-B7",
+      "uji": "B8",
+      "jarak_batch": 1,
+      "jarak_bulan": 2,
+      "baseline": {
+        "macro_f1": 0.8560251361408652,
+        "balanced_accuracy": 0.8428839678839678,
+        "accuracy": 0.8877551020408163,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9583333333333334,
+            "recall": 0.7666666666666667,
+            "f1": 0.8518518518518519,
+            "support": 30
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "support": 30
+          },
+          "Amonia": {
+            "precision": 0.8387096774193549,
+            "recall": 0.65,
+            "f1": 0.7323943661971831,
+            "support": 40
+          },
+          "Asetaldehida": {
+            "precision": 0.7948717948717948,
+            "recall": 0.9393939393939394,
+            "f1": 0.8611111111111112,
+            "support": 33
+          },
+          "Aseton": {
+            "precision": 0.9032258064516129,
+            "recall": 0.9790209790209791,
+            "f1": 0.9395973154362416,
+            "support": 143
+          },
+          "Toluena": {
+            "precision": 0.8,
+            "recall": 0.8888888888888888,
+            "f1": 0.8421052631578947,
+            "support": 18
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.9199477505622022,
+        "balanced_accuracy": 0.9032666407666406,
+        "accuracy": 0.9285714285714286,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9375,
+            "recall": 1.0,
+            "f1": 0.967741935483871,
+            "support": 30
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.9473684210526315,
+            "support": 30
+          },
+          "Amonia": {
+            "precision": 1.0,
+            "recall": 0.675,
+            "f1": 0.8059701492537313,
+            "support": 40
+          },
+          "Asetaldehida": {
+            "precision": 0.9142857142857143,
+            "recall": 0.9696969696969697,
+            "f1": 0.9411764705882353,
+            "support": 33
+          },
+          "Aseton": {
+            "precision": 0.9038461538461539,
+            "recall": 0.986013986013986,
+            "f1": 0.9431438127090301,
+            "support": 143
+          },
+          "Toluena": {
+            "precision": 0.9411764705882353,
+            "recall": 0.8888888888888888,
+            "f1": 0.9142857142857143,
+            "support": 18
+          }
+        }
+      }
+    },
+    {
+      "lipatan": 8,
+      "tahap": "uji_beku",
+      "latih": "B1-B7",
+      "uji": "B9",
+      "jarak_batch": 2,
+      "jarak_bulan": 9,
+      "baseline": {
+        "macro_f1": 0.5801823938336143,
+        "balanced_accuracy": 0.6474081865941954,
+        "accuracy": 0.6340425531914894,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 1.0,
+            "recall": 0.06557377049180328,
+            "f1": 0.12307692307692308,
+            "support": 61
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 55
+          },
+          "Amonia": {
+            "precision": 0.9166666666666666,
+            "recall": 0.99,
+            "f1": 0.9519230769230769,
+            "support": 100
+          },
+          "Asetaldehida": {
+            "precision": 0.3103448275862069,
+            "recall": 0.96,
+            "f1": 0.46905537459283386,
+            "support": 75
+          },
+          "Aseton": {
+            "precision": 0.9852941176470589,
+            "recall": 0.8589743589743589,
+            "f1": 0.9178082191780822,
+            "support": 78
+          },
+          "Toluena": {
+            "precision": 0.3333333333333333,
+            "recall": 0.009900990099009901,
+            "f1": 0.019230769230769232,
+            "support": 101
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.7454790741204417,
+        "balanced_accuracy": 0.8041428089845555,
+        "accuracy": 0.7595744680851064,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.9655172413793104,
+            "recall": 0.9180327868852459,
+            "f1": 0.9411764705882353,
+            "support": 61
+          },
+          "Etilena": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 55
+          },
+          "Amonia": {
+            "precision": 0.970873786407767,
+            "recall": 1.0,
+            "f1": 0.9852216748768473,
+            "support": 100
+          },
+          "Asetaldehida": {
+            "precision": 0.4111111111111111,
+            "recall": 0.9866666666666667,
+            "f1": 0.5803921568627451,
+            "support": 75
+          },
+          "Aseton": {
+            "precision": 0.9861111111111112,
+            "recall": 0.9102564102564102,
+            "f1": 0.9466666666666667,
+            "support": 78
+          },
+          "Toluena": {
+            "precision": 0.5,
+            "recall": 0.009900990099009901,
+            "f1": 0.019417475728155338,
+            "support": 101
+          }
+        }
+      }
+    },
+    {
+      "lipatan": 9,
+      "tahap": "uji_beku",
+      "latih": "B1-B7",
+      "uji": "B10",
+      "jarak_batch": 3,
+      "jarak_bulan": 15,
+      "baseline": {
+        "macro_f1": 0.6150185594164931,
+        "balanced_accuracy": 0.6211111111111111,
+        "accuracy": 0.6211111111111111,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.3969465648854962,
+            "recall": 0.9533333333333334,
+            "f1": 0.5605095541401274,
+            "support": 600
+          },
+          "Etilena": {
+            "precision": 0.9685534591194969,
+            "recall": 0.77,
+            "f1": 0.8579387186629527,
+            "support": 600
+          },
+          "Amonia": {
+            "precision": 0.6327433628318584,
+            "recall": 0.23833333333333334,
+            "f1": 0.34624697336561744,
+            "support": 600
+          },
+          "Asetaldehida": {
+            "precision": 0.46987951807228917,
+            "recall": 0.325,
+            "f1": 0.3842364532019704,
+            "support": 600
+          },
+          "Aseton": {
+            "precision": 0.8544776119402985,
+            "recall": 0.7633333333333333,
+            "f1": 0.8063380281690141,
+            "support": 600
+          },
+          "Toluena": {
+            "precision": 0.803960396039604,
+            "recall": 0.6766666666666666,
+            "f1": 0.7348416289592761,
+            "support": 600
+          }
+        }
+      },
+      "utama": {
+        "macro_f1": 0.7010337513565489,
+        "balanced_accuracy": 0.6969444444444446,
+        "accuracy": 0.6969444444444445,
+        "kelas_hadir": [
+          "Etanol",
+          "Etilena",
+          "Amonia",
+          "Asetaldehida",
+          "Aseton",
+          "Toluena"
+        ],
+        "kelas_absen": [],
+        "per_kelas": {
+          "Etanol": {
+            "precision": 0.8941605839416058,
+            "recall": 0.4083333333333333,
+            "f1": 0.5606407322654462,
+            "support": 600
+          },
+          "Etilena": {
+            "precision": 0.9572490706319703,
+            "recall": 0.8583333333333333,
+            "f1": 0.9050966608084359,
+            "support": 600
+          },
+          "Amonia": {
+            "precision": 0.8953900709219859,
+            "recall": 0.8416666666666667,
+            "f1": 0.8676975945017182,
+            "support": 600
+          },
+          "Asetaldehida": {
+            "precision": 0.4662668665667166,
+            "recall": 0.5183333333333333,
+            "f1": 0.4909234411996843,
+            "support": 600
+          },
+          "Aseton": {
+            "precision": 0.8204158790170132,
+            "recall": 0.7233333333333334,
+            "f1": 0.7688219663418955,
+            "support": 600
+          },
+          "Toluena": {
+            "precision": 0.48540856031128404,
+            "recall": 0.8316666666666667,
+            "f1": 0.6130221130221131,
+            "support": 600
+          }
+        }
+      }
+    }
+  ],
+  "uji_beku_gabungan": {
+    "baseline": {
+      "macro_f1": 0.6433717233821921,
+      "balanced_accuracy": 0.6399119239059615,
+      "accuracy": 0.6404674610449129,
+      "kelas_hadir": [
+        "Etanol",
+        "Etilena",
+        "Amonia",
+        "Asetaldehida",
+        "Aseton",
+        "Toluena"
+      ],
+      "kelas_absen": [],
+      "per_kelas": {
+        "Etanol": {
+          "precision": 0.40776038121170866,
+          "recall": 0.8668596237337193,
+          "f1": 0.5546296296296296,
+          "support": 691
+        },
+        "Etilena": {
+          "precision": 0.9730700179533214,
+          "recall": 0.7912408759124088,
+          "f1": 0.8727858293075684,
+          "support": 685
+        },
+        "Amonia": {
+          "precision": 0.7342465753424657,
+          "recall": 0.3621621621621622,
+          "f1": 0.4850678733031674,
+          "support": 740
+        },
+        "Asetaldehida": {
+          "precision": 0.43440233236151604,
+          "recall": 0.4209039548022599,
+          "f1": 0.42754662840746055,
+          "support": 708
+        },
+        "Aseton": {
+          "precision": 0.8761528326745718,
+          "recall": 0.8099878197320342,
+          "f1": 0.8417721518987342,
+          "support": 821
+        },
+        "Toluena": {
+          "precision": 0.8011363636363636,
+          "recall": 0.588317107093185,
+          "f1": 0.6784282277465918,
+          "support": 719
+        }
+      }
+    },
+    "utama": {
+      "macro_f1": 0.7252564754624021,
+      "balanced_accuracy": 0.7163491004317236,
+      "accuracy": 0.7192942254812099,
+      "kelas_hadir": [
+        "Etanol",
+        "Etilena",
+        "Amonia",
+        "Asetaldehida",
+        "Aseton",
+        "Toluena"
+      ],
+      "kelas_absen": [],
+      "per_kelas": {
+        "Etanol": {
+          "precision": 0.9093406593406593,
+          "recall": 0.47901591895803186,
+          "f1": 0.6274881516587678,
+          "support": 691
+        },
+        "Etilena": {
+          "precision": 0.9629032258064516,
+          "recall": 0.8715328467153285,
+          "f1": 0.9149425287356322,
+          "support": 685
+        },
+        "Amonia": {
+          "precision": 0.9106628242074928,
+          "recall": 0.8540540540540541,
+          "f1": 0.8814504881450488,
+          "support": 740
+        },
+        "Asetaldehida": {
+          "precision": 0.47278911564625853,
+          "recall": 0.5889830508474576,
+          "f1": 0.5245283018867924,
+          "support": 708
+        },
+        "Aseton": {
+          "precision": 0.8533685601056803,
+          "recall": 0.7868453105968332,
+          "f1": 0.8187579214195184,
+          "support": 821
+        },
+        "Toluena": {
+          "precision": 0.49283667621776506,
+          "recall": 0.717663421418637,
+          "f1": 0.5843714609286523,
+          "support": 719
+        }
+      }
+    }
+  }
+}
