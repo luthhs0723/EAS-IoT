@@ -1,5 +1,0 @@
-=== ESP32-S3 N16R8 Boot OK | Mode Uji Offline (Tanpa Wi-Fi) ===
-[MULAI_UJI_ACUAN]
-[RINGKASAN_ACUAN] total=100 | selisih_maks=0.000001 | selisih_rata=0.000000 | beda_label=0
-[MULAI_UJI_WAKTU] freq_cpu_mhz=240 | cache_panas=true | dingin_us=354
-[RINGKASAN_WAKTU] n=1000 | min=332us | median=336us | p95=340us | maks=362us | dingin=354us
