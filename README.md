@@ -14,15 +14,6 @@ Dosen Pengampu: Ahmad Radhy, S.Si., M.Si.
 | **Muhammad Evan Airel Budiasono** | `2042241039` | Audit dataset D2, pipeline ML Python (*Nested CV* & uji beku), kuantisasi `int8` & ekspor Rust, uji papan *offline*, pengolahan log *replay*, grafik `gnuplot`, dan laporan LaTeX |
 | **Luthfi Abdul Malik** | `2042241055` | Firmware Rust `no_std` ke Azure IoT Hub (Wi-Fi/SNTP/MQTT-TLS), penyelarasan kontrak 5A–5C, dan mekanisme OTA dual-slot 10 keadaan |
 
-### Kelas 5C — Sisi Platform / *Cloud* (Kelompok 13)
-| Nama | NRP | Peran Utama |
-| :--- | :--- | :--- |
-| **Duta Permana Agung** | `2042241041` | Implementasi teknis platform, Azure IoT Hub, Cosmos DB, dan skrip pelaporan otomatis |
-| **Jeslyne Olita Alma Desyre** | `2042241018` | Dokumentasi dan penyusunan laporan Kelas 5C |
-| **Hanif Raditya Pratama** | `2042241065` | Landasan teori dan analisis metrik |
-
----
-
 ## 📋 Ringkasan Proyek
 
 Proyek ini mengimplementasikan sistem *end-to-end* untuk klasifikasi 6 kelas gas (**Etanol, Etilena, Amonia, Asetaldehida, Aseton, dan Toluena**) yang tahan terhadap pergeseran sensor (*sensor drift*) menggunakan **Dataset D2** (*Gas Sensor Array Drift Dataset at Different Concentrations*, 13.910 baris, 128 fitur, 10 *batch* kronologis):
