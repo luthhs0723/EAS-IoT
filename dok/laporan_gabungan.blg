@@ -1,0 +1,60 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: laporan_gabungan.aux
+Reallocating 'name_of_file' (item size: 1) to 9 items.
+The style file: IEEEtran.bst
+Reallocating 'name_of_file' (item size: 1) to 10 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'wiz_functions' (item size: 4) to 6000 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Database file #1: referensi.bib
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+Warning--edition ordinal word "Version 1.8" may be too high (or improper) for conversion in espressif_wroom1_v18
+
+Done.
+You've used 13 entries,
+            4087 wiz_defined-function locations,
+            882 strings with 9769 characters,
+and the built_in function-call counts, 6247 in all, are:
+= -- 514
+> -- 117
+< -- 22
++ -- 60
+- -- 24
+* -- 279
+:= -- 1106
+add.period$ -- 24
+call.type$ -- 13
+change.case$ -- 16
+chr.to.int$ -- 54
+cite$ -- 14
+duplicate$ -- 469
+empty$ -- 514
+format.name$ -- 27
+if$ -- 1377
+int.to.chr$ -- 0
+int.to.str$ -- 13
+missing$ -- 102
+newline$ -- 80
+num.names$ -- 13
+pop$ -- 267
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 4
+skip$ -- 479
+stack$ -- 0
+substring$ -- 131
+swap$ -- 316
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 5
+type$ -- 13
+warning$ -- 1
+while$ -- 21
+width$ -- 15
+write$ -- 152
+(There was 1 warning)

@@ -1,0 +1,428 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}\usepackage[scaled=0.90]{helvet}\usepackage{courier}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,longtable,float}
+\usepackage[table]{xcolor}\usepackage{caption}\usepackage{enumitem}
+\usepackage{fancyhdr}\usepackage{microtype}
+\usepackage{listings}\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}\usepackage{xurl}
+
+% Bahasa label Indonesia konsisten
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\refname}{Daftar Pustaka}
+\captionsetup{labelsep=period,labelfont=bf}
+
+% Anti-offside: justify rapi & izinkan pemenggalan path di /, -, _, ., :
+\emergencystretch=4em
+\urlstyle{tt}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.\do\:}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+
+% Angka dan tabel hasil 5A TIDAK diketik manual; berasal dari nilai.tex, nilai_fase5.tex, tabel_data.tex.
+\input{nilai}
+\input{nilai_fase5}
+\input{tabel_data}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textit{Laporan Gabungan 5A (Kel. 14) \& 5C (Kel. 13) -- Tugas P2/D2}}
+\rhead{\small\textit{Sistem IoT Inferensi Sensor Gas}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+\thispagestyle{plain}
+
+\noindent{\small\textsf{\textbf{LAPORAN TERINTEGRASI PENUGASAN KOLABORATIF TEKNOLOGI IOT -- KELAS 5A \& KELAS 5C}}}\\[0.25cm]
+{\LARGE\bfseries Sistem IoT Terintegrasi untuk Klasifikasi Gas Tahan Pergeseran pada Dataset D2: TinyML ESP32-S3 (\texttt{no\_std} Rust), Azure IoT Hub, OTA, dan Pelaporan Statistik Otomatis}\\[0.35cm]
+\noindent\textbf{Tim 5A (Edge -- Kelompok 14):} Muhammad Evan Airel Budiasono (\texttt{2042241039}), Luthfi Abdul Malik (\texttt{2042241055})\\
+\textbf{Tim 5C (Platform -- Kelompok 13):} Duta Permana Agung (\texttt{2042241041}), Jeslyne Olita Alma Desyre (\texttt{2042241018}), Hanif Raditya Pratama (\texttt{2042241065})\\
+{\small Dosen Pengampu: Ahmad Radhy, S.Si., M.Si. \textperiodcentered{} Departemen Teknik Instrumentasi, ITS Surabaya \textperiodcentered{} Desember 2026}
+
+\vspace{0.3cm}
+\hrule
+\vspace{0.35cm}
+
+\noindent\textbf{RINGKASAN EKSEKUTIF}\\[0.1cm]
+Laporan ini menyatukan hasil perancangan, implementasi, dan verifikasi sistem \textit{end-to-end} untuk tugas pemodelan \textbf{P2} pada himpunan data \textbf{D2} (\textit{Gas Sensor Array Drift Dataset at Different Concentrations})~\cite{vergara2013uci,vergara2012chemical,rodriguezlujan2014calibration} oleh \textbf{Kelompok 14 Kelas 5A} (sisi tepi/\textit{edge}) dan \textbf{Kelompok 13 Kelas 5C} (sisi platform/\textit{cloud})~\cite{radhy2026panduan,kel13_5c_2026}. Pada sisi tepi (5A), seluruh rantai dari verifikasi SHA-256 berkas D2 (\textbf{M1}), pelatihan model Python bebas kebocoran data dengan \textit{Leave-One-Batch-Out} arah maju dan \textit{Nested CV} (\textbf{M3}), kuantisasi \texttt{int8} ke \nolinkurl{firmware/src/model.rs}, serta uji papan \nolinkurl{ESP32-S3 N16R8} tanpa Wi-Fi (100 vektor acuan: \nolinkurl{selisih_maks} = \papanAcuanMaks{}, \nolinkurl{beda_label} = \papanAcuanBeda/\papanAcuanTotal; 1.000 ulangan waktu inferensi: p95 = \papanWaktuPsembilan{}~$\mu$s = \papanWaktuPsembilanMs{}~ms) telah diselesaikan (\textbf{M4}). Pada pengujian daring menuju \textit{Azure IoT Hub} (\nolinkurl{esp32s3-device-01}), mode \textit{replay} kontinu $>30$ menit mengirimkan \replayTotalInf{} pesan inferensi dan \replayTotalHealth{} pesan \textit{health} (\textit{free heap} konstan \replayHeap{} byte). Pada sisi platform (5C)~\cite{kel13_5c_2026}, layanan ingesti \textit{Azure}, \textit{Cosmos DB} (\texttt{TelemetryData} dan \texttt{DeadLetterData}), dasbor \textit{Azure Static Web Apps}, server OTA berbasis \textit{Blob Storage} + \textit{Device Twin}, serta rantai laporan otomatis (\nolinkurl{laporan_20261220.pdf}) telah merekam 4.413 baris (3.995 valid setelah menyaring 418 baris \textit{synthetic}, 622 masuk surat mati, 2.780 sampel latensi valid dengan p95 = 0,390~ms) serta 44 catatan kampanye OTA dengan 2 keberhasilan berstatus \texttt{CONFIRMED}. Butir yang masih berstatus terbuka ialah skenario kegagalan dan \textit{rollback} OTA (\texttt{T-OTA-02..07}), uji deduplikasi terputus (\texttt{C3}), mode \textit{live} sensor gas fisik (\texttt{T-LIV-01}), uji keamanan injeksi templat (\texttt{T-SEC-01..04}), kesamaan hash biner PDF 5C (\texttt{BA-08}), serta penandatanganan berita acara integrasi \texttt{I1--I6}.
+
+\section{Data D2 dan Pembagiannya (Audit 5A \& Implikasi Platform 5C)}
+Himpunan data D2 (donatur Alexander Vergara, lisensi CC BY 4.0, DOI: \nolinkurl{10.24432/C5MK6M}, diunduh \texttt{2026-12-16})~\cite{vergara2013uci} diverifikasi integritasnya pada \nolinkurl{data/checksums.sha256} (lulus pemeriksaan SHA-256 dua kali, \texttt{T-DAT-01}). Pembacaan langsung oleh 5A melalui \nolinkurl{src/muat.py} (\nolinkurl{hasil/ringkasan_muat_D2.json}) memastikan tepat \totalBarisDdua{} baris valid dengan \totalBarisDibuang{} baris dibuang dan 128 fitur (16 sensor $\times$ 8 fitur) untuk 6 kelas gas (Tabel~\ref{tbl:d2batch}). Hasil ini sekaligus menyelesaikan status \texttt{[PERLU VERIFIKASI]} pada Bagian II.A laporan Kelas 5C~\cite{kel13_5c_2026} yang sebelumnya belum menghitung ulang berkas mentah D2.
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan hitungan sendiri himpunan data D2 per \textit{batch} (\nolinkurl{hasil/ringkasan_muat_D2.json}).}
+  \label{tbl:d2batch}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Batch (Berkas)} & \textbf{Etanol} & \textbf{Etilena} & \textbf{Amonia} & \textbf{Asetald.} & \textbf{Aseton} & \textbf{Toluena} & \textbf{Jumlah} \\
+    \midrule
+    \isiTabelBatchDdua
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Temuan Selisih terhadap Metadata Laman UCI (K8)}
+Audit berkas \nolinkurl{batch1.dat}--\nolinkurl{batch10.dat} menemukan selisih rentang konsentrasi aktual (\textit{ppmv}) terhadap metadata nominal laman UCI / Tabel~II laporan 5C: Etanol (2,5--600,0 vs 10--600), Etilena (2,5--300,0 vs 10--300), Amonia (2,5--1000,0 vs 50--1000), Asetaldehida (2,5--300,0 vs 5--500), Aseton (10,0--1000,0 vs 12--1000), dan Toluena (1,0--230,0 vs 10--100). Selain itu, Toluena bernilai 0 sampel pada B3, B4, dan B5 serta 5 sampel pada B2, sementara kelas paling jarang secara total ialah Amonia (1.641 sampel).
+
+\subsection{Protokol Pembagian Kronologis dan Kebutuhan Pelacakan Waktu}
+Karena kesepuluh \textit{batch} dikumpulkan tidak seragam sepanjang bulan ke-1 hingga ke-36 (misalnya B4$\rightarrow$B5 berjarak 1 bulan, sedangkan B9$\rightarrow$B10 berjarak 6 bulan), pembagian acak per baris ditolak. Protokol wajib adalah \textbf{Leave-One-Batch-Out arah maju} dengan \textit{Nested CV}. Himpunan uji akhir dibekukan terlebih dahulu pada \nolinkurl{hasil/manifes_uji.json} (awalan SHA-256: \texttt{\shaManifesUji}, \textit{seed} = \seedPelatihan) dan di-\textit{commit} sebelum penyetelan model (\texttt{T-VAL-02}): B1--B7 (bulan 1--21) sebesar \jumlahLatihManifes{} baris untuk pengembangan, dan B8--B10 (bulan 22--36) sebesar \jumlahUjiManifes{} baris untuk uji beku. Sisi platform 5C mempertahankan identitas \textit{batch}, \texttt{schema\_version}, \texttt{mode}, dan \texttt{synthetic} di basis data agar analisis lintas waktu dapat diaudit~\cite{kel13_5c_2026}.
+
+\section{Arsitektur Sistem Ujung ke Ujung (5A -- Kontrak -- 5C)}
+\subsection{Sisi Tepi 5A: Alur Machine Learning Python hingga Kuantisasi}
+Seluruh rantai pelatihan Python (\nolinkurl{hasil/lingkungan.txt}) diatur melalui \nolinkurl{src/konfigurasi.yaml} (\textit{seed} = \seedPelatihan) dalam lima tahap berurutan (Tabel~\ref{tbl:ringkas_ml}):
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Pembacaan \texttt{libsvm} (\nolinkurl{src/muat.py}):} Mengurai \nolinkurl{batch1.dat}--\nolinkurl{batch10.dat} menjadi matriks $X \in \mathbf{R}^{13910 \times 128}$, label kelas \texttt{0..5}, dan pengenal \textit{batch} \texttt{1..10}, sambil memisahkan konsentrasi \textit{ppmv} sebagai metadata saja.
+  \item \textbf{Pemisahan Kronologis (\nolinkurl{src/bekukan_manifes.py}):} Membekukan B8--B10 dan menyusun 6 lipatan luar \textit{Leave-One-Batch-Out} arah maju pada B1--B7 ($\text{B1}..\text{B}(k-1) \rightarrow \text{B}k$, $k=2,\dots,7$). Pada B3--B5 yang kehilangan kelas Toluena, \textit{Macro-F1} dihitung hanya atas kelas yang hadir.
+  \item \textbf{Penskalaan di Dalam Lipatan (\nolinkurl{src/praproses.py}):} Menormalisasi fitur dengan \textit{StandardScaler}, $x_{\text{norm}, i} = (x_i - \mu_i)/\sigma_i$, yang di-\textit{fit} secara ketat pada lipatan latih saja (\texttt{T-VAL-03}).
+  \item \textbf{Nested CV \& Pelatihan (\nolinkurl{src/latih.py}, \nolinkurl{src/evaluasi.py}):} Penyetelan hiperparameter di lingkar dalam arah maju dengan batas bobot \anggaranBobotB{} byte membandingkan garis dasar \textbf{Regresi Logistik} ($C \in \{0{,}01; 0{,}1; 1{,}0; 10{,}0\}$, terpilih $C=10{,}0$) terhadap \textbf{MLP 1-hidden-layer ReLU} (\nolinkurl{early_stopping=False}, \textit{hidden} $\in \{(16,), (32,)\}$, $\alpha \in \{0{,}001; 0{,}01; 0{,}1\}$, terpilih $128 \rightarrow 32 \rightarrow 6$ dengan $\alpha=0{,}1$). Dua kali eksekusi menghasilkan SHA-256 identik (\texttt{T-VAL-04}).
+  \item \textbf{Kuantisasi \texttt{int8} \& Ekspor Rust (\nolinkurl{tools/ekspor_bobot.py}):} Menguantisasi bobot $W_1 \in \mathbf{R}^{32 \times 128}$ dan $W_2 \in \mathbf{R}^{6 \times 32}$ secara simetris ke \texttt{i8} ($s_l = \max(|W_l|)/127$) menjadi konstanta statis di \nolinkurl{firmware/src/model.rs} (\ukuranKonstantaB{} byte; RAM kerja \ukuranBufferB{} byte), beserta 100 vektor acuan (\nolinkurl{tools/buat_vektor_acuan.py}). Inferensi pada papan (\nolinkurl{firmware/src/inferensi.rs}) menghitung:
+  \begin{align}
+    h_j &= \max\!\left(0,\; b_{1,j} + s_1 \sum_{i=1}^{128} \frac{x_i - \mu_i}{\sigma_i}\, W^{(q)}_{1,j,i}\right), \quad j = 1,\dots,32, \\
+    z_c &= b_{2,c} + s_2 \sum_{j=1}^{32} h_j\, W^{(q)}_{2,c,j}, \qquad p_c = \frac{\exp(z_c - \max_k z_k)}{\sum_{k=0}^{5} \exp(z_k - \max_k z_k)}, \quad c = 0,\dots,5.
+  \end{align}
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan tahap alur \textit{Machine Learning} Python pada himpunan data D2.}
+  \label{tbl:ringkas_ml}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}llX@{}}
+    \toprule
+    \textbf{Tahap} & \textbf{Skrip} & \textbf{Peran Utama dan Berkas Keluaran} \\
+    \midrule
+1. Muat data & \nolinkurl{src/muat.py} & Parsing 10 berkas \texttt{libsvm} $\rightarrow$ \nolinkurl{hasil/ringkasan_muat_D2.json} \\
+2. Bekukan uji & \nolinkurl{src/bekukan_manifes.py} & Penguncian B8--B10 sebelum \textit{tuning} $\rightarrow$ \nolinkurl{hasil/manifes_uji.json} \\
+3. Pra-proses & \nolinkurl{src/praproses.py} & \textit{StandardScaler} hanya di lipatan latih (\texttt{T-VAL-03}) \\
+4. Latih \& CV & \nolinkurl{src/latih.py}, \nolinkurl{evaluasi.py} & Nested CV B1--B7 \& uji B8--B10 $\rightarrow$ \nolinkurl{hasil/metrik_D2.json} \\
+5. Ekspor Rust & \nolinkurl{tools/ekspor_bobot.py} & Kuantisasi \texttt{i8} \& bangkitkan \nolinkurl{firmware/src/model.rs} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Sisi Tepi 5A: Firmware Rust \texttt{no\_std}, Partisi Dual-Slot, dan Mode Operasi}
+Firmware pada papan \nolinkurl{ESP32-S3 N16R8} (16~MB Flash, 8~MB PSRAM, 512~KB SRAM internal, dua SAR ADC 12-bit~\cite{espressif_wroom1_v18,espressif_esp32s3_ds}) dibangun dengan \textbf{Jalur A} (\nolinkurl{no_std}, \nolinkurl{rustc 1.100.0-nightly +esp}, \nolinkurl{esp-hal ~1.3.0}, \nolinkurl{esp-rtos 0.5.0}, \nolinkurl{esp-radio 1.0.0-rc.0}, \nolinkurl{embassy-net 0.9.1}, \nolinkurl{embedded-tls 0.19.0}, \nolinkurl{esp-bootloader-esp-idf 0.7.0})~\cite{esphal,rustespbook}. Struktur kode dipisah ke \nolinkurl{akuisisi.rs}, \nolinkurl{inferensi.rs} (terisolasi dari jaringan), \nolinkurl{model.rs}, \nolinkurl{vektor_acuan.rs}, \nolinkurl{telemetri.rs}, \nolinkurl{jaringan.rs}, \nolinkurl{ota.rs}, dan \nolinkurl{main.rs}, dengan partisi dual-slot \nolinkurl{ota_0} dan \nolinkurl{ota_1} masing-masing 4~MiB (\nolinkurl{firmware/partisi.csv})~\cite{espidfpartisi,espidfota} (Tabel~\ref{tbl:partisi}).
+
+\begin{table}[H]
+  \centering
+  \caption{Pemetaan tabel partisi dual-slot 16~MB ESP32-S3 (\nolinkurl{firmware/partisi.csv}).}
+  \label{tbl:partisi}
+  \footnotesize
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Nama} & \textbf{Tipe} & \textbf{Sub-tipe} & \textbf{Offset} & \textbf{Ukuran} \\
+    \midrule
+    \texttt{nvs} & \texttt{data} & \texttt{nvs} & \texttt{0x9000} & 24 KiB (\texttt{0x6000}) \\
+    \texttt{otadata} & \texttt{data} & \texttt{ota} & \texttt{0xf000} & 8 KiB (\texttt{0x2000}) \\
+    \texttt{phy\_init} & \texttt{data} & \texttt{phy} & \texttt{0x11000} & 4 KiB (\texttt{0x1000}) \\
+    \texttt{ota\_0} (Slot A) & \texttt{app} & \texttt{ota\_0} & \texttt{0x20000} & 4 MiB (\texttt{0x400000}) \\
+    \texttt{ota\_1} (Slot B) & \texttt{app} & \texttt{ota\_1} & \texttt{0x420000} & 4 MiB (\texttt{0x400000}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Mode \textit{replay} (\nolinkurl{"mode": "replay", "synthetic": false}) memutar cuplikan D2 dari flash melalui jalur inferensi dan telemetri Azure hanya untuk membuktikan kesetaraan papan dan keandalan telemetri, bukan pengenalan gas fisik ruangan. Mode \textit{live} (\nolinkurl{T-LIV-01}) dinyatakan \texttt{BELUM} karena tidak tersedia larik sensor gas fisik.
+
+\subsection{Titik Temu Kontrak dan Arsitektur Platform Cloud (5C)}
+Komunikasi antara Kelompok 14 (5A) dan Kelompok 13 (5C) dijalankan di atas \textit{Azure IoT Hub} TLS port 8883 (\nolinkurl{device_id = esp32s3-device-01}) dengan kontrak \nolinkurl{kontrak/kontrak_mqtt_v1.0.md} dan \nolinkurl{kontrak/kontrak_ota_v1.0.md}~\cite{mqtt5,kel13_5c_2026} (Tabel~\ref{tbl:kontrak}). Pada sisi platform 5C:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt]
+  \item \textbf{Ingesti \& Penyimpanan:} Layanan ingesti memvalidasi JSON, \nolinkurl{schema_version = "1.0"}, \nolinkurl{device_id}, tipe data, batas muatan 4.096 byte, dan rentang nilai. Pesan sah disimpan di kontainer \textit{Cosmos DB} \texttt{TelemetryData} (deduplikasi berdasarkan \texttt{(device\_id, msg\_id)}), sedangkan muatan tidak sah dicatat ke \texttt{DeadLetterData} beserta alasan penolakan (\nolinkurl{json_tidak_sah}, \nolinkurl{versi_tidak_dikenal}, \nolinkurl{medan_hilang}, \nolinkurl{id_tidak_cocok}, \nolinkurl{topik_tidak_dikenal}, \nolinkurl{terlalu_besar})~\cite{kel13_5c_2026}.
+  \item \textbf{Dasbor \& Server OTA:} Antarmuka web dibangun pada \textit{Azure Static Web Apps} untuk memantau status perangkat, deret waktu 6 gas, penghitung ingesti/\textit{DeadLetterData}, dan pelacak kampanye OTA. Distribusi firmware memakai \textit{Azure Blob Storage} $\rightarrow$ \textit{Event Grid} $\rightarrow$ \textit{Azure Function} $\rightarrow$ \textit{IoT Hub Device Twin} (\nolinkurl{properties.desired.ota_offer} dengan URL HTTPS SAS berjangka 2 jam), sementara catatan kampanye OTA disimpan di \texttt{DeadLetterData} dengan \nolinkurl{doc_type: "ota_campaign"}. Catatan inkonsistensi UI: dasbor purwarupa 5C menampilkan nama status UI (\texttt{AVAILABLE}, \texttt{VERIFYING\_SHA256}, \texttt{FLASHING}, \texttt{PENDING\_VERIFY}, \texttt{COMMITTED}, \texttt{ROLLBACK}) serta input \textit{timeout} ms dan \textit{chunk} 4.096 byte yang berbeda dari kontrak baku \nolinkurl{ota/status} (\texttt{OFFERED}--\texttt{CONFIRMED}/\texttt{ROLLED\_BACK})~\cite{kel13_5c_2026}.
+  \item \textbf{Rantai Pelaporan Otomatis 5C:} Satu perintah mengeksekusi kueri agregasi basis data (mengecualikan data \nolinkurl{synthetic: true}), menghitung statistik ke \nolinkurl{stat.json}, merender grafik dengan \texttt{gnuplot}~\cite{gnuplotdoc}, menyisipkan nilai ke templat \LaTeX{} melalui berkas nilai tergenerasi, dan membubuhkan hash SHA-256 pada PDF keluaran (\nolinkurl{laporan_20261220.pdf})~\cite{kel13_5c_2026}.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan kategori pesan dan mekanisme OTA pada kontrak Azure 5A--5C v1.0.}
+  \label{tbl:kontrak}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}llccX@{}}
+    \toprule
+    \textbf{Kategori / Jalur} & \textbf{Pengirim} & \textbf{QoS} & \textbf{Laju / Pemicu} & \textbf{Keterangan Khusus} \\
+    \midrule
+    \nolinkurl{telemetry/inference} & 5A & 1 & Maks 1/dtk & \nolinkurl{nilai: null}, 6 skor kelas D2 \\
+    \nolinkurl{telemetry/raw} & 5A & 0 & Maks 10/dtk & Bacaan ADC/kanal mentah \\
+    \nolinkurl{telemetry/health} & 5A & 1 & $\le$ 1/mnt & \texttt{heap}, \nolinkurl{rssi_dbm}, \nolinkurl{slot_aktif} \\
+    \nolinkurl{event/alarm} & 5A & 1 & Jeda $\ge$ 5 dtk & Peringatan \textit{drift}/sistem \\
+    \nolinkurl{state/online} & 5A & 1 & Boot / tutup & Hilang kontak via Event Grid / timeout \\
+    \nolinkurl{ota/status} & 5A & 1 & Transisi OTA & 10 state baku + \nolinkurl{slot_aktif} \\
+    \nolinkurl{ota_offer} (Twin) & 5C & 1 & Event Grid & URL HTTPS SAS Azure Blob (2 jam) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Hasil Terpadu 5A dan 5C}
+\subsection{Kinerja Model Python (Nested CV, Uji Beku, dan Matriks Kerancuan)}
+Pada 6 lipatan luar \textit{Nested CV} (B1--B7, Tabel~\ref{tbl:skorlipatan} dan Gambar~\ref{gbr:skorlipatan}), garis dasar Regresi Logistik memperoleh rata-rata \textit{Macro-F1} \cvFsatB{}$\pm$\cvFsatBSd{} (\textit{Bal. Acc.} \cvBalB{}$\pm$\cvBalBSd{}) berbanding MLP \cvFsatU{}$\pm$\cvFsatUSd{} (\textit{Bal. Acc.} \cvBalU{}$\pm$\cvBalUSd{}). Namun pada uji akhir beku B8--B10 (+2 hingga +15 bulan setelah B7, Gambar~\ref{gbr:driftbeku}), MLP jauh lebih tahan terhadap \textit{drift}: gabungan B8--B10 mencapai \textit{Macro-F1} \gabFsatU{} (\textit{Bal. Acc.} \gabBalU{}, akurasi \akurasiBekuUtama{}\%) dibanding garis dasar \gabFsatB{} (\textit{Bal. Acc.} \gabBalB{}). Matriks kerancuan $6\times 6$ dan metrik per kelas tersaji pada Tabel~\ref{tbl:cm_utama} dan Tabel~\ref{tbl:perkelas}.
+
+\begin{table}[H]
+  \centering
+  \caption{Perbandingan metrik per lipatan Nested CV dan uji beku (\nolinkurl{hasil/skor_per_lipatan.csv}).}
+  \label{tbl:skorlipatan}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}clllccccc@{}}
+    \toprule
+    \textbf{Lip.} & \textbf{Tahap} & \textbf{Latih} & \textbf{Uji} & \textbf{Jarak} & \textbf{F1 Base} & \textbf{Bal. Base} & \textbf{F1 Utama} & \textbf{Bal. Utama} \\
+    \midrule
+    \isiTabelSkorLipatan
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\textwidth]{gbr/skor_per_lipatan.pdf}
+  \caption[Skor per lipatan Nested CV pada B2--B7]{Perbandingan \textit{Macro-F1} dan \textit{Balanced Accuracy} per lipatan luar \textit{Nested CV} (B1--B7). Sumber data: \nolinkurl{dat/skor_per_lipatan.dat}; skrip: \nolinkurl{gnuplot/skor_per_lipatan.gp}.}
+  \label{gbr:skorlipatan}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\textwidth]{gbr/drift_uji_beku.pdf}
+  \caption[Kinerja uji beku terhadap jarak bulan]{Penurunan kinerja sebagai fungsi jarak bulan pada uji beku B8 (+2 bulan), B9 (+9 bulan), dan B10 (+15 bulan) setelah B7. Sumber data: \nolinkurl{dat/drift_uji_beku.dat}; skrip: \nolinkurl{gnuplot/drift_uji_beku.gp}.}
+  \label{gbr:driftbeku}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Matriks kerancuan $6\times 6$ Model Utama (MLP) pada uji beku B8--B10 (\nolinkurl{hasil/matriks_kerancuan.csv}).}
+  \label{tbl:cm_utama}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Aktual $\backslash$ Prediksi} & \textbf{Etanol} & \textbf{Etilena} & \textbf{Amonia} & \textbf{Asetald.} & \textbf{Aseton} & \textbf{Toluena} \\
+    \midrule
+    Etanol & \cmUEtEt & \cmUEtEl & \cmUEtAm & \cmUEtAd & \cmUEtAs & \cmUEtTl \\
+    Etilena & \cmUElEt & \cmUElEl & \cmUElAm & \cmUElAd & \cmUElAs & \cmUElTl \\
+    Amonia & \cmUAmEt & \cmUAmEl & \cmUAmAm & \cmUAmAd & \cmUAmAs & \cmUAmTl \\
+    Asetaldehida & \cmUAdEt & \cmUAdEl & \cmUAdAm & \cmUAdAd & \cmUAdAs & \cmUAdTl \\
+    Aseton & \cmUAsEt & \cmUAsEl & \cmUAsAm & \cmUAsAd & \cmUAsAs & \cmUAsTl \\
+    Toluena & \cmUTlEt & \cmUTlEl & \cmUTlAm & \cmUTlAd & \cmUTlAs & \cmUTlTl \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Metrik per kelas Model Utama (MLP) pada uji beku B8--B10 (\nolinkurl{hasil/matriks_kerancuan.csv}).}
+  \label{tbl:perkelas}
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Kelas Gas} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Dukungan} \\
+    \midrule
+    Etanol & \pkPrecEt & \pkRecEt & \pkFsatEt & \pkSupEt \\
+    Etilena & \pkPrecEl & \pkRecEl & \pkFsatEl & \pkSupEl \\
+    Amonia & \pkPrecAm & \pkRecAm & \pkFsatAm & \pkSupAm \\
+    Asetaldehida & \pkPrecAd & \pkRecAd & \pkFsatAd & \pkSupAd \\
+    Aseton & \pkPrecAs & \pkRecAs & \pkFsatAs & \pkSupAs \\
+    Toluena & \pkPrecTl & \pkRecTl & \pkFsatTl & \pkSupTl \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Dampak Kuantisasi dan Verifikasi Papan ESP32-S3 (5A)}
+Tabel~\ref{tbl:kuantisasi} merangkum evaluasi kuantisasi dari \texttt{f32} hingga papan ESP32-S3 N16R8 (240~MHz). Pada 100 vektor acuan (\texttt{T-INF-01}, \nolinkurl{hasil/uji_acuan_papan.csv}), selisih maksimum papan terhadap simulasi \texttt{int8} hanya \papanAcuanMaks{} dengan \papanAcuanBeda/\papanAcuanTotal{} beda label. Pengukuran 1.000 ulangan (\texttt{T-INF-03}, \nolinkurl{hasil/waktu_inferensi.csv}, Gambar~\ref{gbr:latensicdf}) menghasilkan minimum \papanWaktuMin{}~$\mu$s, median \papanWaktuMed{}~$\mu$s, p95 \papanWaktuPsembilan{}~$\mu$s (\papanWaktuPsembilanMs{}~ms), maksimum \papanWaktuMaks{}~$\mu$s, dan inferensi dingin \papanWaktuDingin{}~$\mu$s.
+
+\begin{table}[H]
+  \centering
+  \caption{Dampak kuantisasi dan verifikasi papan ESP32-S3 (\nolinkurl{ringkasan_kuantisasi.json}, \nolinkurl{ringkasan_uji_papan.txt}).}
+  \label{tbl:kuantisasi}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}lcccX@{}}
+    \toprule
+    \textbf{Besaran} & \textbf{Py \texttt{f32}} & \textbf{Sim \texttt{int8}} & \textbf{Papan \texttt{int8}} & \textbf{Sumber Berkas} \\
+    \midrule
+    Macro-F1 (B8--B10) & \kuantFsatF & \kuantFsatS & \textit{Lihat T-INF-01} & \nolinkurl{ringkasan_kuantisasi.json} \\
+    Balanced Accuracy & \kuantBalF & \kuantBalS & \textit{Lihat T-INF-01} & \nolinkurl{ringkasan_kuantisasi.json} \\
+    Ukuran konstanta (byte) & --- & \ukuranKonstantaB & \ukuranKonstantaB & \nolinkurl{tools/ekspor_bobot.py} \\
+    Penyangga kerja (byte) & --- & \ukuranBufferB & \ukuranBufferB & \nolinkurl{firmware/src/inferensi.rs} \\
+    Waktu p95 (240~MHz) & --- & --- & \papanWaktuPsembilanMs{} ms (\papanWaktuPsembilan{} $\mu$s) & \nolinkurl{hasil/waktu_inferensi.csv} \\
+    Selisih keluaran maks. & --- & \kuantSelisihMaks{} (vs \texttt{f32}) & \papanAcuanMaks{} (vs Sim) & \nolinkurl{hasil/uji_acuan_papan.csv} \\
+    Beda label acuan & --- & \kuantBedaLabel{}/4364 & \papanAcuanBeda{}/\papanAcuanTotal & \nolinkurl{hasil/uji_acuan_papan.csv} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\textwidth]{gbr/latensi_cdf.pdf}
+  \caption[CDF latensi inferensi pada ESP32-S3]{Distribusi kumulatif waktu inferensi \texttt{int8} pada ESP32-S3 (1.000 pengulangan, 240~MHz, \textit{cache} panas). Sumber data: \nolinkurl{dat/latensi_cdf.dat}; skrip: \nolinkurl{gnuplot/latensi_cdf.gp}.}
+  \label{gbr:latensicdf}
+\end{figure}
+
+\subsection{Hasil Telemetri Daring, Agregasi Platform, dan OTA (5A + 5C)}
+Tabel~\ref{tbl:hasil_5c} merangkum pengamatan gabungan dari sesi pengujian perangkat 5A dan keluaran agregasi platform 5C:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Sesi \textit{replay} kontinu $>30$ menit (sisi 5A):} Pada \nolinkurl{hasil/replay_raw.log} dan \nolinkurl{hasil/replay_hasil.csv} saat papan berjalan di \texttt{slot=\replaySlot} versi \texttt{\replayFw}, tercatat \replayTotalInf{} pesan inferensi (B8, \replayBenar/\replayTotalInf{} = \replayAkurasi{}\% tepat) dan \replayTotalHealth{} pesan \textit{health}, latensi \replayLatMin{}--\replayLatMaks{}~$\mu$s (median \replayLatMed{}~$\mu$s), \textit{free heap} stabil \replayHeap{} byte, serta RSSI \replayRssiMin{} s.d. \replayRssiMaks{}~dBm.
+  \item \textbf{Agregasi platform dan pelaporan otomatis 5C (\nolinkurl{laporan_20261220.pdf}):} Untuk rentang \texttt{2026-12-01} s.d. \texttt{2026-12-20} pada perangkat \nolinkurl{esp32s3-device-01}, platform membaca 4.413 baris, mengecualikan 418 baris \textit{synthetic} (0 di luar jangkauan), menyimpan \textbf{3.995 pesan valid}, dan menolak \textbf{622 pesan ke \texttt{DeadLetterData}} (laju penolakan 0,135 / 13,5\%; 0 duplikat). Sebaran latensi dari 2.780 sampel valid mencatat minimum 0,339~ms, median 0,357~ms, rata-rata 0,365~ms, p95 0,390~ms, dan maksimum 4,500~ms (\textit{outlier})~\cite{kel13_5c_2026}. Perbedaan jumlah baris terhadap 335 pesan sesi \textit{replay} 5A terjadi karena jendela 20 hari di platform mencakup seluruh sesi pengujian non-sintetis sebelum dan sesudah sesi terakhir.
+  \item \textbf{Kampanye OTA:} Pada \nolinkurl{laporan_20261220.pdf} dan \textit{timeline} status OTA laporan 5C (Fig.~8~\cite{kel13_5c_2026}), tercatat \textbf{44 dokumen OTA} dengan \textbf{2 keberhasilan berstatus \texttt{CONFIRMED}} (melalui \texttt{OFFERED} $\rightarrow$ \texttt{DOWNLOADING} $\rightarrow$ \texttt{VERIFYING} $\rightarrow$ \texttt{READY\_TO\_BOOT} $\rightarrow$ \texttt{REBOOTING} $\rightarrow$ \texttt{SELF\_TEST} $\rightarrow$ \texttt{CONFIRMED}, selaras dengan kondisi papan 5A di \texttt{slot=B v1.1.0}), 4 \texttt{offered}, 4 \texttt{stalled}, 0 gagal, dan 0 \textit{rollback}. Uji skenario kegagalan dan \textit{rollback} (\texttt{T-OTA-02..07}) dengan tiga biner baru 5A (\nolinkurl{fw_normal.bin}, \nolinkurl{fw_fail_selftest.bin}, \nolinkurl{fw_fail_boot.bin}) belum dijalankan karena batas kuota harian 8.000 pesan Azure IoT Hub \texttt{F1}.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan indikator terukur pada platform 5C (\nolinkurl{laporan_20261220.pdf}~\cite{kel13_5c_2026}) dan sesi \textit{replay} 5A.}
+  \label{tbl:hasil_5c}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}llX@{}}
+    \toprule
+    \textbf{Indikator} & \textbf{Nilai Terukur} & \textbf{Sumber \& Catatan Keterlacakan} \\
+    \midrule
+    Sesi \textit{replay} $>30$ mnt (5A) & \replayTotalInf{} inf, \replayTotalHealth{} \textit{health} & \nolinkurl{hasil/replay_raw.log}, \nolinkurl{hasil/replay_hasil.csv} \\
+    Total terbaca platform (5C) & 4.413 baris (1--20 Des 2026) & Laporan otomatis 5C \nolinkurl{laporan_20261220.pdf}~\cite{kel13_5c_2026} \\
+    Penyaringan \textit{synthetic} (5C) & 418 dikecualikan; 3.995 valid & \nolinkurl{laporan_20261220.pdf} (0 baris di luar rentang) \\
+    Penolakan & 622 pesan (laju 0,135 / 13,5\%) & \texttt{DeadLetterData} pada \nolinkurl{laporan_20261220.pdf} \\
+    Duplikat dibuang & 0 (uji putus paksa belum terbukti) & \nolinkurl{laporan_20261220.pdf}; uji \texttt{C3} masih \texttt{BELUM} \\
+    Latensi valid platform (5C) & p95 = 0,390 ms; med = 0,357 ms & $n=2.780$ sampel, maks 4,500 ms~\cite{kel13_5c_2026} \\
+    Kampanye OTA tercatat & 44 dok (2 \texttt{CONFIRMED}, 0 \textit{rollback}) & \nolinkurl{laporan_20261220.pdf} \& Fig.~8~\cite{kel13_5c_2026}; \textit{rollback} \texttt{BELUM} \\
+    Pembandingan antarperangkat & Belum dapat dijalankan & Hanya 1 perangkat aktif (\nolinkurl{esp32s3-device-01}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Pengujian dan Bukti Terpadu (5A, 5C, dan Integrasi)}
+Tabel~\ref{tbl:matriks_gabungan} merangkum status pengujian gabungan mengacu pada Lampiran~C panduan~\cite{radhy2026panduan} dan bukti pada laporan Kelas 5C~\cite{kel13_5c_2026}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{2.3cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{5.6cm}l@{}}
+  \caption{Matriks pengujian terpadu Kelas 5A (Kel. 14) dan Kelas 5C (Kel. 13).} \label{tbl:matriks_gabungan} \\
+  \toprule
+  \textbf{Kode} & \textbf{Yang diuji} & \textbf{Berkas / Sumber bukti} & \textbf{Status} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Kode} & \textbf{Yang diuji} & \textbf{Berkas / Sumber bukti} & \textbf{Status} \\
+  \midrule
+  \endhead
+  \multicolumn{4}{@{}l}{\textbf{A. Sisi Tepi / Edge (Kelas 5A)}} \\
+  \midrule
+  T-DAT-01..03 & Hash 2x, baris \& selisih D2, kelas jarang & \nolinkurl{data/checksums.sha256}, \nolinkurl{kartu_data_D2.md} & LULUS \\
+  T-VAL-01..04 & Pembagian batch, manifes beku, scaling, 2 jalan & \nolinkurl{hasil/manifes_uji.json}, \nolinkurl{src/praproses.py}, \nolinkurl{metrik_D2_jalan1/2.json} & LULUS \\
+  T-MOD-01..03 & Garis dasar, sebaran per lipatan, anggaran memori & \nolinkurl{hasil/skor_per_lipatan.csv}, \nolinkurl{ringkasan_kuantisasi.json} & LULUS \\
+  T-INF-01..03 & 100 vektor acuan, kasus batas, $\ge 1000\times$ waktu & \nolinkurl{hasil/uji_acuan_papan.csv}, \nolinkurl{vektor_acuan.csv}, \nolinkurl{waktu_inferensi.csv} & LULUS \\
+  T-MQTT-01..04 & Kontrak, rate limit, TLS Azure IoT Hub & \nolinkurl{firmware/src/jaringan.rs}, \nolinkurl{hasil/replay_raw.log} & LULUS \\
+  T-MQTT-05 & Penanda \nolinkurl{ts_sync: false} pra-SNTP & \nolinkurl{firmware/src/telemetri.rs} (menunggu log pra-SNTP) & BELUM \\
+  T-MQTT-06 & Telemetri kontinu $\ge 30$ menit & \nolinkurl{hasil/replay_raw.log}, \nolinkurl{hasil/replay_hasil.csv} & LULUS \\
+  T-RPL-01 & Mode \textit{replay} (\nolinkurl{mode=replay}) & \nolinkurl{hasil/replay_hasil.csv} & LULUS \\
+  T-LIV-01 & Mode \textit{live} sensor gas fisik & Tidak tersedia larik sensor gas fisik & BELUM \\
+  T-OTA-01 & OTA normal awal (\texttt{CONFIRMED}, Slot B \texttt{v1.1.0}) & Laporan 5C \nolinkurl{laporan_20261220.pdf} \& Fig.~8~\cite{kel13_5c_2026} (ekspor log 5A menyusul) & PARSIAL \\
+  T-OTA-02..07 & Skenario gagal \& \textit{rollback} (\texttt{04}, \texttt{05}) & \nolinkurl{firmware/src/ota.rs} (menunggu kuota Azure) & BELUM \\
+  \midrule
+  \multicolumn{4}{@{}l}{\textbf{B. Sisi Platform / Cloud (Kelas 5C~\cite{kel13_5c_2026})}} \\
+  \midrule
+  C1, C2 & Ingesti valid (3.995) \& penolakan DLQ (622) & \nolinkurl{laporan_20261220.pdf}, dasbor Cosmos DB (Lampiran) & LULUS \\
+  C3 & Deduplikasi QoS 1 dengan sesi diputus paksa & 0 duplikat tercatat; belum ada log uji putus paksa & BELUM \\
+  C4--C6 & Tiga status perangkat, alarm, versi dari telemetri & Status \texttt{SHUTDOWN} tampak; \textit{lost-contact}/alarm belum terbukti & PARSIAL \\
+  C7 & Upload biner, Device Twin, 44 catatan OTA & \nolinkurl{laporan_20261220.pdf}, Fig.~4 \& Fig.~8~\cite{kel13_5c_2026}; gagal/rollback 0 & PARSIAL \\
+  C8, C9 & Rantai satu perintah PDF \& saring 418 \textit{synthetic} & \nolinkurl{laporan_20261220.pdf} & LULUS \\
+  C10, T-SEC-01..04 & Hash PDF identik 2x \& uji injeksi templat & Dua ekspor PDF 5C hash-nya berbeda (\texttt{BA-08}); uji \texttt{T-SEC} belum jalan & BELUM \\
+  \midrule
+  \multicolumn{4}{@{}l}{\textbf{C. Pengujian Integrasi Bersama (5A--5C)}} \\
+  \midrule
+  I1--I2 & Penyelarasan kontrak \& telemetri kontinu $\ge 30$ mnt & Bukti penerimaan pada Gambar~\ref{gbr:lampiran_dasbor}--\ref{gbr:lampiran_db} (berita acara belum ditandatangani) & PARSIAL \\
+  I3--I6 & OTA normal/gagal, laporan periodik, ketahanan putus & Menunggu reset kuota Azure \& penandatanganan berita acara & BELUM \\
+  \bottomrule
+\end{longtable}
+}
+
+\section{Keterbatasan, Temuan Konsolidasi, dan Daftar \texttt{[PERLU VERIFIKASI]}}
+\begin{enumerate}[noitemsep]
+  \item \textbf{Butir Belum Selesai (Status Terbuka):}
+  \begin{itemize}[noitemsep]
+    \item Uji enam skenario kegagalan dan \textit{rollback} OTA (\texttt{T-OTA-02..07}), log khusus pra-SNTP (\texttt{T-MQTT-05}), serta mode \textit{live} (\texttt{T-LIV-01}) karena keterbatasan kuota Azure IoT Hub \texttt{F1} dan ketiadaan sensor gas fisik.
+    \item Uji deduplikasi paksa 5C (\texttt{C3}), kelengkapan tampilan alarm/status \textit{lost-contact} (\texttt{C4}, \texttt{C5}), uji keamanan \texttt{T-SEC-01..04}, verifikasi hash PDF deterministik 5C (\texttt{BA-08}), serta penandatanganan berita acara \texttt{I1--I6}.
+  \end{itemize}
+  \item \textbf{Daftar \texttt{[PERLU VERIFIKASI]}:}
+  \begin{itemize}[noitemsep]
+    \item \textit{Identitas modul papan:} Penamaan lengkap \nolinkurl{ESP32-S3-WROOM-1-N16R8} dicocokkan dari tulisan \nolinkurl{ESP32-S3 N16R8} pada pelindung modul terhadap katalog resmi~\cite{espressif_wroom1_v18}.
+    \item \textit{Artefak mentah 5C dan sinkronisasi UI:} Berkas mentah \nolinkurl{stat.json} dan pasangan \texttt{.dat}/\texttt{.gp} milik 5C berada pada repositori Kelompok 13; selain itu, perbedaan label status UI dasbor 5C (\texttt{AVAILABLE}--\texttt{ROLLBACK}) terhadap kontrak baku, sumber tampilan versi firmware di dasbor, serta rekonsiliasi angka counter antarhalaman dasbor awal masih berstatus \texttt{[PERLU VERIFIKASI]} sesuai laporan 5C~\cite{kel13_5c_2026}.
+    \item \textit{Konsolidasi log \texttt{T-OTA-01}:} Keberhasilan 2 kampanye \texttt{CONFIRMED} tercatat pada \nolinkurl{laporan_20261220.pdf} dan Fig.~8~\cite{kel13_5c_2026}, namun ekspor log mentah \nolinkurl{hasil/ota_status_T-OTA-01.log} perlu disalin ke repositori 5A untuk arsip final.
+  \end{itemize}
+\end{enumerate}
+
+\section{Pernyataan Integritas Bersama}
+Kami, perwakilan Kelompok 14 Kelas 5A dan Kelompok 13 Kelas 5C, menyatakan dengan sesungguhnya bahwa:
+\begin{enumerate}
+  \item \textbf{Pembagian kerja sebenarnya:}
+  \begin{itemize}[noitemsep]
+    \item \textbf{Kelompok 14 (5A):} Muhammad Evan Airel Budiasono (\texttt{2042241039}) menangani audit D2, pipeline ML Python, kuantisasi \texttt{int8} dan ekspor ke Rust, uji papan \textit{offline}, pengolahan log \textit{replay}, grafik \texttt{gnuplot}, serta penyusunan laporan \LaTeX{}; Luthfi Abdul Malik (\texttt{2042241055}) menangani integrasi firmware Rust \nolinkurl{no_std} ke Azure IoT Hub (\nolinkurl{jaringan.rs}, \nolinkurl{telemetri.rs}, \nolinkurl{main.rs}), penyelarasan kontrak, dan implementasi OTA dual-slot (\nolinkurl{ota.rs}, \nolinkurl{partisi.csv}).
+    \item \textbf{Kelompok 13 (5C):} Duta Permana Agung (\texttt{2042241041}) menangani implementasi teknis platform, Azure IoT Hub, Cosmos DB, dan skrip pelaporan; Jeslyne Olita Alma Desyre (\texttt{2042241018}) menangani dokumentasi dan penyusunan laporan 5C; dan Hanif Raditya Pratama (\texttt{2042241065}) menangani landasan teori dan analisis metrik~\cite{kel13_5c_2026}.
+  \end{itemize}
+  \item \textbf{Keterlacakan angka:} Seluruh angka sisi 5A berasal dari berkas uji tercatat (\nolinkurl{hasil/*.json}, \nolinkurl{hasil/*.csv}, \nolinkurl{hasil/*.txt}, \nolinkurl{hasil/replay_raw.log}) melalui \nolinkurl{dok/nilai.tex}, \nolinkurl{dok/nilai_fase5.tex}, dan \nolinkurl{dok/tabel_data.tex}; seluruh angka sisi platform 5C bersumber langsung dari laporan resmi Kelompok 13 (\nolinkurl{laporan_20261220.pdf})~\cite{kel13_5c_2026}.
+  \item \textbf{Kejujuran butir belum selesai:} Seluruh pekerjaan yang belum dijalankan atau belum terverifikasi penuh dicantumkan secara terbuka pada Bagian~5 dan Bagian~6.
+  \item \textbf{Kebersihan kredensial:} Arsip kode maupun riwayat \textit{commit} Git tidak memuat kata sandi Wi-Fi, token SAS, sertifikat privat, maupun kunci akses Azure.
+\end{enumerate}
+
+\vspace{0.6cm}
+\noindent
+Surabaya, Desember 2026\\[0.9cm]
+\noindent
+\begin{tabular}{@{}p{7cm}p{7cm}@{}}
+\underline{\hspace{5.5cm}} & \underline{\hspace{5.5cm}} \\
+\textbf{Muhammad Evan Airel Budiasono} (5A) & \textbf{Luthfi Abdul Malik} (5A) \\
+NRP \texttt{2042241039} & NRP \texttt{2042241055} \\[1.0cm]
+\underline{\hspace{5.5cm}} & \underline{\hspace{5.5cm}} \\
+\textbf{Duta Permana Agung} (5C) & \textbf{Jeslyne Olita Alma Desyre} (5C) \\
+NRP \texttt{2042241041} & NRP \texttt{2042241018} \\[1.0cm]
+\underline{\hspace{5.5cm}} & \\
+\textbf{Hanif Raditya Pratama} (5C) & \\
+NRP \texttt{2042241065} &
+\end{tabular}
+
+\bibliographystyle{IEEEtran}
+\bibliography{referensi}
+
+\newpage
+\section{Lampiran: Bukti Antarmuka Platform dan Basis Data (5A--5C)}
+\noindent Bagian ini memuat tangkapan layar antarmuka pemantauan dan basis data Azure Cosmos DB Kelompok 13 sebagai bukti operasional integrasi (bukan sebagai pengganti grafik hasil \texttt{gnuplot}).
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{gbr/lampiran_dasbor_5c.jpeg}{%
+    \includegraphics[width=0.88\textwidth,height=0.32\textheight,keepaspectratio]{gbr/lampiran_dasbor_5c.jpeg}%
+  }{%
+    \IfFileExists{gbr/lampiran_dasbor_5c.jpg}{%
+      \includegraphics[width=0.88\textwidth,height=0.32\textheight,keepaspectratio]{gbr/lampiran_dasbor_5c.jpg}%
+    }{%
+      \IfFileExists{gbr/lampiran_dasbor_5c.png}{%
+        \includegraphics[width=0.88\textwidth,height=0.32\textheight,keepaspectratio]{gbr/lampiran_dasbor_5c.png}%
+      }{%
+        \fbox{\parbox{0.85\textwidth}{\centering\vspace{0.8cm}\textit{[Slot Gambar: simpan tangkapan layar dasbor Kelas 5C di \nolinkurl{dok/gbr/lampiran_dasbor_5c.jpeg}]}\vspace{0.8cm}}}%
+      }%
+    }%
+  }
+  \caption{\small Bukti integrasi pada dasbor pemantauan Kelompok 13 (Kelas 5C): pesan telemetri \textit{replay} dan status perangkat \nolinkurl{esp32s3-device-01}.}
+  \label{gbr:lampiran_dasbor}
+\end{figure}
+
+\vspace{-0.2cm}
+\begin{figure}[H]
+  \centering
+  \IfFileExists{gbr/lampiran_db_5c.jpeg}{%
+    \includegraphics[width=0.88\textwidth,height=0.32\textheight,keepaspectratio]{gbr/lampiran_db_5c.jpeg}%
+  }{%
+    \IfFileExists{gbr/lampiran_db_5c.jpg}{%
+      \includegraphics[width=0.88\textwidth,height=0.32\textheight,keepaspectratio]{gbr/lampiran_db_5c.jpg}%
+    }{%
+      \IfFileExists{gbr/lampiran_db_5c.png}{%
+        \includegraphics[width=0.88\textwidth,height=0.32\textheight,keepaspectratio]{gbr/lampiran_db_5c.png}%
+      }{%
+        \fbox{\parbox{0.85\textwidth}{\centering\vspace{0.8cm}\textit{[Slot Gambar: simpan tangkapan layar basis data / Azure Storage Kelas 5C di \nolinkurl{dok/gbr/lampiran_db_5c.jpeg}]}\vspace{0.8cm}}}%
+      }%
+    }%
+  }
+  \caption{\small Bukti penyimpanan data pada basis data Azure Cosmos DB Kelompok 13 (Kelas 5C) untuk sesi \textit{replay} perangkat \nolinkurl{esp32s3-device-01}.}
+  \label{gbr:lampiran_db}
+\end{figure}
+
+\end{document}

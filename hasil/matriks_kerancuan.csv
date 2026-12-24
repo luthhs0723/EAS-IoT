@@ -1,0 +1,17 @@
+# Matriks Kerancuan Penuh Model Utama (uji beku B8-B10)
+aktual\prediksi,Etanol,Etilena,Amonia,Asetaldehida,Aseton,Toluena
+Etanol,331,0,0,202,7,151
+Etilena,0,597,1,13,73,1
+Amonia,10,23,632,43,30,2
+Asetaldehida,20,0,0,417,1,270
+Aseton,1,0,61,6,646,107
+Toluena,2,0,0,201,0,516
+
+# Matriks Kerancuan Penuh Garis Dasar Regresi Logistik (uji beku B8-B10)
+aktual\prediksi,Etanol,Etilena,Amonia,Asetaldehida,Aseton,Toluena
+Etanol,599,0,7,62,16,7
+Etilena,41,542,6,59,37,0
+Amonia,387,15,268,29,40,1
+Asetaldehida,378,0,3,298,1,28
+Aseton,0,0,81,6,665,69
+Toluena,64,0,0,232,0,423
